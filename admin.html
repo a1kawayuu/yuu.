@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yuu. ADMIN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f7;color:#111;font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+header{background:#000;color:white;padding:24px 7%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold}
+header span{font-size:11px;letter-spacing:3px}
+main{max-width:850px;margin:55px auto;padding:0 20px}
+h1{font-size:32px;margin-bottom:8px}
+.sub{color:#888;font-size:13px;margin-bottom:35px}
+.panel{background:white;padding:30px;margin-bottom:20px;border:1px solid #eee}
+h2{font-size:17px;margin:0 0 24px}
+label{display:block;font-size:12px;margin:18px 0 8px;color:#555}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;background:white;border-radius:0}
+textarea{min-height:110px;resize:vertical}
+button{background:#000;color:white;border:0;padding:13px 20px;cursor:pointer}
+button:hover{opacity:.75}
+.secondary{background:#eee;color:#111}
+.full{width:100%;margin-top:18px}
+.item{border-top:1px solid #eee;padding:16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.item button{padding:9px 13px}
+#dashboard,#login{display:none}
+#message{font-size:13px;margin-top:15px;white-space:pre-wrap}
+small{color:#888}
+@media(max-width:600px){main{margin:30px auto}.panel{padding:20px}header{padding:20px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">yuu.</div>
+  <span>ADMINISTRATION</span>
+</header>
+
+<main>
+  <h1>ADMIN</h1>
+  <p class="sub">Manage your website.</p>
+
+  <section id="login" class="panel">
+    <h2>LOGIN</h2>
+    <form id="loginForm">
+      <label>EMAIL</label>
+      <input id="email" type="email" required placeholder="관리자 이메일">
+      <label>PASSWORD</label>
+      <input id="password" type="password" required placeholder="관리자 비밀번호">
+      <button class="full" type="submit">LOGIN</button>
+    </form>
+    <p id="loginMessage"></p>
+  </section>
+
+  <section id="dashboard">
+    <div class="panel">
+      <h2>ABOUT & SNS</h2>
+
+      <label>ABOUT ME</label>
+      <textarea id="about" placeholder="나를 소개하는 글"></textarea>
+
+      <label>YOUTUBE URL</label>
+      <input id="youtube" type="url" placeholder="https://youtube.com/...">
+
+      <label>INSTAGRAM URL</label>
+      <input id="instagram" type="url" placeholder="https://instagram.com/...">
+
+      <label>TWITTER / X URL</label>
+      <input id="twitter" type="url" placeholder="https://x.com/...">
+
+      <label>CHZZK URL</label>
+      <input id="chzzk" type="url" placeholder="https://chzzk.naver.com/...">
+
+      <button class="full" id="saveSettings">SAVE SETTINGS</button>
+    </div>
+
+    <div class="panel">
+      <h2>HERO IMAGE</h2>
+      <label>메인 배너 이미지 업로드</label>
+      <input id="heroFile" type="file" accept="image/*">
+      <button class="full" id="uploadHero">UPLOAD IMAGE</button>
+      <small id="heroStatus"></small>
+    </div>
+
+    <div class="panel">
+      <h2>ADD PORTFOLIO</h2>
+
+      <label>CATEGORY</label>
+      <select id="category">
+        <option value="music">MUSIC</option>
+        <option value="video">VIDEO</option>
+      </select>
+
+      <label>TITLE</label>
+      <input id="title" placeholder="콘텐츠 제목">
+
+      <label>CONTENT URL</label>
+      <input id="contentUrl" type="url" placeholder="영상 또는 음악 주소">
+
+      <label>THUMBNAIL IMAGE</label>
+      <input id="thumbnail" type="file" accept="image/*">
+
+      <button class="full" id="addItem">ADD CONTENT</button>
+    </div>
+
+    <div class="panel">
+      <h2>PORTFOLIO LIST</h2>
+      <div id="portfolioList">불러오는 중...</div>
+    </div>
+
+    <button class="secondary full" id="logout">LOGOUT</button>
+  </section>
+
+  <p id="message"></p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://jovgbzvsnurmchepmfoy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fNBdTnTcaAh8rSAVSkiOcg_NE-BrloQ";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function message(text, error=false) {
+  $("message").textContent = text;
+  $("message").style.color = error ? "red" : "green";
+}
+
+function showLogin() {
+  $("login").style.display = "block";
+  $("dashboard").style.display = "none";
+}
+
+function showDashboard() {
+  $("login").style.display = "none";
+  $("dashboard").style.display = "block";
+  loadSettings();
+  loadPortfolio();
+}
+
+async function checkLogin() {
+  const {data:{session}} = await db.auth.getSession();
+  if(session) showDashboard();
+  else showLogin();
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  $("loginMessage").textContent = "로그인 중...";
+
+  const {error} = await db.auth.signInWithPassword({
+    email: $("email").value,
+    password: $("password").value
+  });
+
+  if(error) {
+    $("loginMessage").textContent = "로그인 실패: " + error.message;
+    return;
+  }
+
+  $("loginMessage").textContent = "";
+  showDashboard();
+});
+
+async function loadSettings() {
+  const {data,error} = await db
+    .from("site_content")
+    .select("*")
+    .eq("id",1)
+    .single();
+
+  if(error) {
+    message("설정 불러오기 실패: " + error.message,true);
+    return;
+  }
+
+  $("about").value = data.about_text || "";
+  $("youtube").value = data.youtube_url || "";
+  $("instagram").value = data.instagram_url || "";
+  $("twitter").value = data.twitter_url || "";
+  $("chzzk").value = data.chzzk_url || "";
+}
+
+$("saveSettings").addEventListener("click", async () => {
+  const {error} = await db
+    .from("site_content")
+    .update({
+      about_text:$("about").value,
+      youtube_url:$("youtube").value,
+      instagram_url:$("instagram").value,
+      twitter_url:$("twitter").value,
+      chzzk_url:$("chzzk").value,
+      updated_at:new Date().toISOString()
+    })
+    .eq("id",1);
+
+  if(error) message("저장 실패: "+error.message,true);
+  else message("설정이 저장됐어!");
+});
+
+async function uploadImage(file) {
+  if(!file) throw new Error("이미지를 선택해 줘.");
+  if(!file.type.startsWith("image/")) {
+    throw new Error("이미지 파일만 업로드할 수 있어.");
+  }
+  if(file.size > 5 * 1024 * 1024) {
+    throw new Error("이미지는 5MB 이하로 올려줘.");
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = Date.now()+"-"+safeName;
+
+  const {error} = await db.storage
+    .from("yuu-files")
+    .upload(path,file);
+
+  if(error) throw error;
+
+  const {data} = db.storage
+    .from("yuu-files")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+$("uploadHero").addEventListener("click", async () => {
+  try {
+    const file = $("heroFile").files[0];
+    const url = await uploadImage(file);
+
+    const {error} = await db
+      .from("site_content")
+      .update({hero_image_url:url})
+      .eq("id",1);
+
+    if(error) throw error;
+
+    $("heroStatus").textContent = "배너 이미지 저장 완료!";
+    message("이미지가 업로드됐어!");
+  } catch(error) {
+    message("업로드 실패: "+error.message,true);
+  }
+});
+
+$("addItem").addEventListener("click", async () => {
+  try {
+    const title = $("title").value.trim();
+    if(!title) throw new Error("제목을 입력해 줘.");
+
+    let thumbnailUrl = "";
+    const file = $("thumbnail").files[0];
+
+    if(file) thumbnailUrl = await uploadImage(file);
+
+    const {error} = await db
+      .from("portfolio_items")
+      .insert({
+        category:$("category").value,
+        title:title,
+        url:$("contentUrl").value,
+        thumbnail_url:thumbnailUrl
+      });
+
+    if(error) throw error;
+
+    $("title").value = "";
+    $("contentUrl").value = "";
+    $("thumbnail").value = "";
+
+    message("콘텐츠가 추가됐어!");
+    loadPortfolio();
+  } catch(error) {
+    message("추가 실패: "+error.message,true);
+  }
+});
+
+async function loadPortfolio() {
+  const {data,error} = await db
+    .from("portfolio_items")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    $("portfolioList").textContent = error.message;
+    return;
+  }
+
+  $("portfolioList").innerHTML = "";
+
+  if(!data.length) {
+    $("portfolioList").textContent = "아직 등록된 콘텐츠가 없어.";
+    return;
+  }
+
+  data.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "item";
+
+    const info = document.createElement("span");
+    info.textContent = item.category.toUpperCase()+" · "+item.title;
+
+    const del = document.createElement("button");
+    del.textContent = "DELETE";
+    del.addEventListener("click", () => deleteItem(item.id));
+
+    row.append(info,del);
+    $("portfolioList").appendChild(row);
+  });
+}
+
+async function deleteItem(id) {
+  if(!confirm("정말 삭제할까?")) return;
+
+  const {error} = await db
+    .from("portfolio_items")
+    .delete()
+    .eq("id",id);
+
+  if(error) message("삭제 실패: "+error.message,true);
+  else {
+    message("삭제했어!");
+    loadPortfolio();
+  }
+}
+
+$("logout").addEventListener("click", async () => {
+  await db.auth.signOut();
+  showLogin();
+  message("로그아웃했어.");
+});
+
+checkLogin();
+</script>
+</body>
+</html>
