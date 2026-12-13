@@ -74,10 +74,12 @@ nav {
 }
 
 
-/* 상단 메뉴 */
+/* 우측 상단 메뉴 */
 
 nav a {
   position: relative;
+  font-family: 'Nanum Myeongjo', serif;
+  font-weight: 800;
   font-size: 13px;
   color: var(--theme);
   padding: 5px 0;
@@ -350,7 +352,7 @@ footer {
 }
 
 
-/* 모바일 */
+/* 모바일 화면 */
 
 @media (max-width: 768px) {
 
@@ -374,6 +376,12 @@ footer {
 
   section {
     padding: 70px 7%;
+  }
+
+  /* 모바일 본문 제목 22px */
+
+  .section-title {
+    font-size: 22px;
   }
 
   .illustrations-section {
@@ -401,8 +409,10 @@ footer {
     min-width: 0;
   }
 
+  /* 모바일 MUSIC / VIDEO 15px */
+
   .portfolio-column h3 {
-    font-size: 18px;
+    font-size: 15px;
     margin-bottom: 20px;
   }
 
@@ -438,6 +448,7 @@ footer {
     width: 19px;
     height: 19px;
   }
+
 }
 
 
@@ -461,6 +472,7 @@ footer {
   nav a {
     font-size: 10px;
   }
+
 }
 
 
@@ -475,6 +487,7 @@ footer {
   nav a::after {
     transition: none;
   }
+
 }
 
 </style>
