@@ -4,10 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Cache-Control" content="no-cache">
 <title>yuu.</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
+
+:root {
+  --theme: #bcc9d2;
+  --text: #74838e;
+  --light: #f2f5f7;
+  --white: #ffffff;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -19,8 +28,8 @@ html {
 }
 
 body {
-  background: #fff;
-  color: #111;
+  background: var(--white);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.6;
 }
@@ -42,6 +51,7 @@ header {
   font-size: 29px;
   font-weight: 700;
   letter-spacing: -1.5px;
+  color: var(--theme);
 }
 
 nav {
@@ -51,19 +61,27 @@ nav {
 
 nav a {
   font-size: 13px;
-  color: #333;
+  color: var(--theme);
+  transition: opacity .2s;
 }
 
 nav a:hover,
 .social-link:hover {
-  opacity: .5;
+  opacity: .6;
 }
+
+/* 메인 배너 */
 
 .hero {
   width: 100%;
   height: 500px;
-  background: #000 center/cover no-repeat;
+  background-color: var(--theme);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
+
+/* 공통 섹션 */
 
 section {
   padding: 95px 12%;
@@ -75,15 +93,20 @@ section {
   font-weight: 500;
   letter-spacing: -1px;
   margin-bottom: 28px;
+  color: var(--theme);
 }
+
+/* 소개글 */
 
 .about-text {
   max-width: 680px;
-  color: #666;
+  color: var(--text);
   font-size: 15px;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* SNS */
 
 .social-list {
   display: flex;
@@ -98,6 +121,7 @@ section {
   gap: 9px;
   font-size: 14px;
   font-weight: 500;
+  color: var(--theme);
   transition: opacity .2s;
 }
 
@@ -107,7 +131,7 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000;
+  color: var(--theme);
 }
 
 .social-icon svg {
@@ -115,6 +139,8 @@ section {
   height: 21px;
   fill: currentColor;
 }
+
+/* 일러스트 */
 
 .illustrations-section {
   padding-top: 25px;
@@ -146,7 +172,7 @@ section {
   width: min(62vw, 420px);
   height: 250px;
   overflow: hidden;
-  background: #f3f3f3;
+  background: var(--light);
 }
 
 .illustration-card img {
@@ -158,9 +184,11 @@ section {
 }
 
 .illustration-empty {
-  color: #aaa;
+  color: var(--theme);
   font-size: 13px;
 }
+
+/* 포트폴리오 */
 
 .portfolio-grid {
   display: grid;
@@ -179,98 +207,76 @@ section {
   letter-spacing: 1px;
   padding-bottom: 15px;
   margin-bottom: 20px;
-  border-bottom: 1px solid #222;
+  border-bottom: 1px solid var(--theme);
+  color: var(--theme);
 }
 
 .portfolio-items {
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 30px;
   min-width: 0;
 }
 
 .portfolio-item {
-  display: block;
   width: 100%;
   min-width: 0;
-  color: #777;
   font-size: 14px;
 }
 
 .portfolio-item p {
-  color: #222;
+  color: var(--text);
   font-size: 14px;
-  margin-top: 9px;
+  margin-top: 10px;
   overflow-wrap: anywhere;
 }
 
 .portfolio-item img {
+  width: 100%;
+  height: auto;
   display: block;
-  max-width: 100%;
 }
 
-.portfolio-video {
+/* 유튜브 공식 플레이어 */
+
+.youtube-player {
   position: relative;
   width: 100%;
   height: 0;
   padding-top: 56.25%;
-  background: #f2f2f2;
+  background: var(--light);
   overflow: hidden;
 }
 
-.portfolio-video img,
-.portfolio-video iframe {
+.youtube-player iframe {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   border: 0;
-  object-fit: cover;
 }
 
-.play-button {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 58px;
-  height: 58px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0,0,0,.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.play-button svg {
-  width: 24px;
-  height: 24px;
-  fill: #fff;
-  margin-left: 4px;
-}
-
-.close-video {
-  display: block;
+.youtube-link {
+  display: inline-block;
   margin-top: 6px;
-  margin-left: auto;
-  padding: 5px 9px;
-  border: 0;
-  background: #111;
-  color: #fff;
+  color: var(--text);
   font-size: 11px;
-  cursor: pointer;
+}
+
+.youtube-link:hover {
+  text-decoration: underline;
 }
 
 .empty-content {
-  color: #aaa;
+  color: var(--theme);
   font-size: 13px;
 }
 
+/* 데이터 연결 오류 */
+
 .error-message {
-  color: #888;
+  color: var(--text);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -279,9 +285,9 @@ section {
   display: block;
   margin-top: 10px;
   padding: 7px 12px;
-  background: #fff;
-  border: 1px solid #ccc;
-  color: #333;
+  background: white;
+  border: 1px solid var(--theme);
+  color: var(--text);
   font-size: 12px;
   cursor: pointer;
 }
@@ -289,12 +295,14 @@ section {
 footer {
   padding: 35px;
   text-align: center;
-  color: #aaa;
+  color: var(--theme);
   font-size: 12px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid #e8edf0;
 }
 
-@media(max-width: 600px) {
+/* 모바일 */
+
+@media (max-width: 600px) {
 
   header {
     height: 72px;
@@ -359,22 +367,15 @@ footer {
     height: 19px;
   }
 
-  .play-button {
-    width: 42px;
-    height: 42px;
-  }
-
-  .play-button svg {
-    width: 19px;
-    height: 19px;
-  }
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
+
   <a href="#" class="logo">yuu.</a>
 
   <nav>
@@ -382,25 +383,38 @@ footer {
     <a href="#links">links</a>
     <a href="#portfolio">portfolio</a>
   </nav>
+
 </header>
 
 <main>
 
 <div class="hero" id="hero"></div>
 
+<!-- 소개글 -->
+
 <section id="about">
+
   <h2 class="section-title">about me</h2>
-  <p class="about-text" id="aboutText">Loading...</p>
+
+  <p class="about-text" id="aboutText">
+    Loading...
+  </p>
+
 </section>
 
+<!-- SNS -->
+
 <section id="links">
+
   <h2 class="section-title">links</h2>
 
   <div class="social-list">
 
-    <a class="social-link" id="youtubeLink"
+    <a class="social-link"
+       id="youtubeLink"
        href="https://www.youtube.com/"
-       target="_blank" rel="noopener noreferrer">
+       target="_blank"
+       rel="noopener noreferrer">
 
       <span class="social-icon">
         <svg viewBox="0 0 24 24">
@@ -409,11 +423,14 @@ footer {
       </span>
 
       YouTube
+
     </a>
 
-    <a class="social-link" id="instagramLink"
+    <a class="social-link"
+       id="instagramLink"
        href="https://www.instagram.com/"
-       target="_blank" rel="noopener noreferrer">
+       target="_blank"
+       rel="noopener noreferrer">
 
       <span class="social-icon">
         <svg viewBox="0 0 24 24">
@@ -422,24 +439,30 @@ footer {
       </span>
 
       Instagram
+
     </a>
 
-    <a class="social-link" id="twitterLink"
+    <a class="social-link"
+       id="twitterLink"
        href="https://x.com/"
-       target="_blank" rel="noopener noreferrer">
+       target="_blank"
+       rel="noopener noreferrer">
 
       <span class="social-icon">
         <svg viewBox="0 0 24 24">
-          <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/>
+          <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6l-6.5 7.4H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/>
         </svg>
       </span>
 
       Twitter / X
+
     </a>
 
-    <a class="social-link" id="chzzkLink"
+    <a class="social-link"
+       id="chzzkLink"
        href="https://chzzk.naver.com/"
-       target="_blank" rel="noopener noreferrer">
+       target="_blank"
+       rel="noopener noreferrer">
 
       <span class="social-icon">
         <svg viewBox="0 0 24 24">
@@ -448,22 +471,31 @@ footer {
       </span>
 
       CHZZK
+
     </a>
 
   </div>
+
 </section>
 
-<section class="illustrations-section" id="illustrationsSection">
+<!-- 일러스트 -->
+
+<section class="illustrations-section"
+         id="illustrationsSection">
 
   <h2 class="section-title">illustration</h2>
 
-  <div class="illustration-track" id="illustrationTrack"></div>
+  <div class="illustration-track"
+       id="illustrationTrack"></div>
 
-  <p class="illustration-empty" id="illustrationEmpty">
+  <p class="illustration-empty"
+     id="illustrationEmpty">
     Loading...
   </p>
 
 </section>
+
+<!-- 포트폴리오 -->
 
 <section id="portfolio">
 
@@ -472,17 +504,33 @@ footer {
   <div class="portfolio-grid">
 
     <div class="portfolio-column">
+
       <h3>MUSIC</h3>
-      <div class="portfolio-items" id="musicItems">
-        <p class="empty-content">Loading...</p>
+
+      <div class="portfolio-items"
+           id="musicItems">
+
+        <p class="empty-content">
+          Loading...
+        </p>
+
       </div>
+
     </div>
 
     <div class="portfolio-column">
+
       <h3>VIDEO</h3>
-      <div class="portfolio-items" id="videoItems">
-        <p class="empty-content">Loading...</p>
+
+      <div class="portfolio-items"
+           id="videoItems">
+
+        <p class="empty-content">
+          Loading...
+        </p>
+
       </div>
+
     </div>
 
   </div>
@@ -497,61 +545,76 @@ footer {
 
 <script>
 
+/* Supabase 연결 */
+
 const SUPABASE_URL =
   "https://jovgbzvsnurmchepmfoy.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_fNBdTnTcaAh8rSAVSkiOcg_NE-BrloQ";
 
+let db = null;
 
-// Supabase 데이터 직접 불러오기
-async function fetchData(table, query) {
+function getDatabase() {
 
-  const url =
-    SUPABASE_URL +
-    "/rest/v1/" +
-    table +
-    "?" +
-    query;
+  if (db) return db;
 
-  let lastError;
-
-  for (let attempt = 0; attempt < 3; attempt++) {
-
-    try {
-
-      const response = await fetch(url, {
-        method: "GET",
-        cache: "no-store",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Accept": "application/json"
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-      }
-
-      return await response.json();
-
-    } catch (error) {
-
-      lastError = error;
-
-      if (attempt < 2) {
-        await new Promise(function(resolve) {
-          setTimeout(resolve, 800);
-        });
-      }
-    }
+  if (!window.supabase) {
+    throw new Error("Supabase 연결 모듈 로딩 실패");
   }
 
-  throw lastError;
+  db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: "yuu-public-site"
+      },
+      global: {
+        fetch: function(input, options) {
+          return window.fetch(
+            input,
+            Object.assign({}, options, {
+              cache: "no-store"
+            })
+          );
+        }
+      }
+    }
+  );
+
+  return db;
 }
 
 
-// 오류 및 다시 시도 버튼
+/* 안전한 URL 확인 */
+
+function safeUrl(value) {
+
+  if (!value) return null;
+
+  try {
+
+    const url = new URL(value);
+
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
+      return url.href;
+    }
+
+  } catch (error) {}
+
+  return null;
+}
+
+
+/* 오류 표시 */
+
 function showError(element, message, retry) {
 
   element.textContent = "";
@@ -574,37 +637,60 @@ function showError(element, message, retry) {
 }
 
 
-// 안전한 외부 링크
-function safeUrl(value) {
+/* 데이터 요청 및 재시도 */
 
-  try {
+async function requestData(request) {
 
-    const url = new URL(value);
+  let lastError;
 
-    if (url.protocol === "https:" ||
-        url.protocol === "http:") {
-      return url.href;
+  for (let i = 0; i < 3; i++) {
+
+    try {
+
+      const result = await request(getDatabase());
+
+      if (result.error) {
+        throw result.error;
+      }
+
+      return result.data;
+
+    } catch (error) {
+
+      lastError = error;
+
+      if (i < 2) {
+
+        await new Promise(function(resolve) {
+          setTimeout(resolve, 700);
+        });
+
+      }
     }
+  }
 
-  } catch (error) {}
-
-  return null;
+  throw lastError;
 }
 
 
-// 소개글 및 SNS
+/* 소개글 및 SNS */
+
 async function loadSite() {
 
-  const about = document.getElementById("aboutText");
+  const about =
+    document.getElementById("aboutText");
 
   try {
 
-    const rows = await fetchData(
-      "site_content",
-      "select=*&id=eq.1"
-    );
+    const data = await requestData(function(client) {
 
-    const data = rows[0];
+      return client
+        .from("site_content")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+
+    });
 
     if (!data) {
 
@@ -616,25 +702,33 @@ async function loadSite() {
 
     about.textContent = data.about_text || "";
 
-    const heroUrl = safeUrl(data.hero_image_url);
+    const hero =
+      document.getElementById("hero");
+
+    const heroUrl =
+      safeUrl(data.hero_image_url);
 
     if (heroUrl) {
 
-      document.getElementById("hero")
-        .style.backgroundImage =
+      hero.style.backgroundImage =
         "url(" + JSON.stringify(heroUrl) + ")";
 
     } else {
 
-      document.getElementById("hero")
-        .style.backgroundImage = "none";
+      hero.style.backgroundImage = "none";
+
     }
 
     const links = [
+
       ["youtubeLink", data.youtube_url],
+
       ["instagramLink", data.instagram_url],
+
       ["twitterLink", data.twitter_url],
+
       ["chzzkLink", data.chzzk_url]
+
     ];
 
     links.forEach(function(item) {
@@ -642,8 +736,12 @@ async function loadSite() {
       const url = safeUrl(item[1]);
 
       if (url) {
-        document.getElementById(item[0]).href = url;
+
+        document.getElementById(item[0])
+          .href = url;
+
       }
+
     });
 
   } catch (error) {
@@ -652,15 +750,17 @@ async function loadSite() {
 
     showError(
       about,
-      "소개글을 불러오지 못했습니다. (" +
-      error.message + ")",
+      "소개글 로딩 실패: " + error.message,
       loadSite
     );
+
   }
+
 }
 
 
-// 유튜브 영상 ID 확인
+/* 유튜브 영상 ID */
+
 function getYouTubeId(value) {
 
   if (!value) return null;
@@ -668,40 +768,62 @@ function getYouTubeId(value) {
   try {
 
     const url = new URL(value);
+
     const host = url.hostname.toLowerCase();
 
     let id = null;
 
     if (host === "youtu.be") {
 
-      id = url.pathname.split("/").filter(Boolean)[0];
+      id = url.pathname
+        .split("/")
+        .filter(Boolean)[0];
 
     } else if (
+
       host === "youtube.com" ||
+
       host.endsWith(".youtube.com") ||
+
       host === "youtube-nocookie.com" ||
+
       host.endsWith(".youtube-nocookie.com")
+
     ) {
 
       id = url.searchParams.get("v");
 
       if (!id) {
 
-        const parts =
-          url.pathname.split("/").filter(Boolean);
+        const parts = url.pathname
+          .split("/")
+          .filter(Boolean);
 
         if (
+
           parts[0] === "embed" ||
+
           parts[0] === "shorts" ||
+
           parts[0] === "live"
+
         ) {
+
           id = parts[1];
+
         }
+
       }
+
     }
 
-    if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) {
+    if (
+      id &&
+      /^[A-Za-z0-9_-]{11}$/.test(id)
+    ) {
+
       return id;
+
     }
 
   } catch (error) {}
@@ -710,119 +832,69 @@ function getYouTubeId(value) {
 }
 
 
-// 유튜브 썸네일 및 영상 재생
-function createVideo(item) {
+/* 유튜브 공식 플레이어 */
+
+function createYouTubePlayer(item) {
 
   const id = getYouTubeId(item.url);
 
-  const container = document.createElement("div");
-
   const wrapper = document.createElement("div");
 
-  wrapper.className = "portfolio-video";
+  wrapper.className = "youtube-player";
 
-  container.appendChild(wrapper);
+  const iframe = document.createElement("iframe");
 
-  function showThumbnail() {
+  iframe.src =
+    "https://www.youtube.com/embed/" +
+    id +
+    "?controls=1&playsinline=1&rel=0";
 
-    wrapper.textContent = "";
+  iframe.title =
+    item.title || "YouTube video";
 
-    const oldClose =
-      container.querySelector(".close-video");
+  iframe.allow =
+    "accelerometer; autoplay; clipboard-write; " +
+    "encrypted-media; gyroscope; " +
+    "picture-in-picture; web-share";
 
-    if (oldClose) {
-      oldClose.remove();
-    }
+  iframe.setAttribute("allowfullscreen", "");
 
-    const img = document.createElement("img");
+  iframe.setAttribute(
+    "referrerpolicy",
+    "strict-origin-when-cross-origin"
+  );
 
-    const youtubeThumbnail =
-      "https://i.ytimg.com/vi/" +
-      id +
-      "/hqdefault.jpg";
+  iframe.loading = "lazy";
 
-    img.src =
-      safeUrl(item.thumbnail_url) ||
-      youtubeThumbnail;
+  wrapper.appendChild(iframe);
 
-    img.alt = item.title || "YouTube video";
+  return wrapper;
 
-    img.onerror = function() {
-
-      if (img.src !== youtubeThumbnail) {
-        img.src = youtubeThumbnail;
-      } else {
-        img.onerror = null;
-      }
-    };
-
-    const play = document.createElement("button");
-
-    play.type = "button";
-    play.className = "play-button";
-
-    play.setAttribute("aria-label", "영상 재생");
-
-    play.innerHTML =
-      '<svg viewBox="0 0 24 24">' +
-      '<path d="M8 5v14l11-7z"/>' +
-      '</svg>';
-
-    play.addEventListener("click", function() {
-
-      wrapper.textContent = "";
-
-      const iframe = document.createElement("iframe");
-
-      iframe.src =
-        "https://www.youtube-nocookie.com/embed/" +
-        id +
-        "?autoplay=1&playsinline=1&rel=0";
-
-      iframe.title = item.title || "YouTube video";
-
-      iframe.allow =
-        "accelerometer; autoplay; clipboard-write; " +
-        "encrypted-media; gyroscope; " +
-        "picture-in-picture; web-share";
-
-      iframe.setAttribute("allowfullscreen", "");
-
-      wrapper.appendChild(iframe);
-
-      const close = document.createElement("button");
-
-      close.type = "button";
-      close.className = "close-video";
-      close.textContent = "닫기 ×";
-
-      close.addEventListener("click", showThumbnail);
-
-      container.appendChild(close);
-    });
-
-    wrapper.appendChild(img);
-    wrapper.appendChild(play);
-  }
-
-  showThumbnail();
-
-  return container;
 }
 
 
-// 포트폴리오 불러오기
+/* 포트폴리오 */
+
 async function loadPortfolio() {
 
-  const music = document.getElementById("musicItems");
-  const video = document.getElementById("videoItems");
+  const music =
+    document.getElementById("musicItems");
+
+  const video =
+    document.getElementById("videoItems");
 
   try {
 
-    const data = await fetchData(
-      "portfolio_items",
-      "select=*&order=created_at.desc"
-    );
+    const data = await requestData(function(client) {
+
+      return client
+        .from("portfolio_items")
+        .select("*")
+        .order("created_at", {
+          ascending: false
+        });
+
+    });
 
     music.textContent = "";
     video.textContent = "";
@@ -830,71 +902,122 @@ async function loadPortfolio() {
     let musicCount = 0;
     let videoCount = 0;
 
-    data.forEach(function(item) {
+    (data || []).forEach(function(item) {
 
       const category =
         String(item.category || "")
           .trim()
           .toLowerCase();
 
-      if (category !== "music" &&
-          category !== "video") {
+      if (
+        category !== "music" &&
+        category !== "video"
+      ) {
         return;
       }
 
-      const entry = document.createElement("div");
+      const entry =
+        document.createElement("div");
 
       entry.className = "portfolio-item";
 
-      const youtubeId = getYouTubeId(item.url);
-      const thumbnail = safeUrl(item.thumbnail_url);
-      const link = safeUrl(item.url);
+      const youtubeId =
+        getYouTubeId(item.url);
+
+      const thumbnail =
+        safeUrl(item.thumbnail_url);
+
+      const link =
+        safeUrl(item.url);
+
+      /* 유튜브는 공식 플레이어 사용 */
 
       if (youtubeId) {
 
-        entry.appendChild(createVideo(item));
+        entry.appendChild(
+          createYouTubePlayer(item)
+        );
 
       } else if (thumbnail) {
 
-        const media = document.createElement(
-          link ? "a" : "div"
-        );
+        const media =
+          document.createElement(
+            link ? "a" : "div"
+          );
 
         if (link) {
 
           media.href = link;
           media.target = "_blank";
           media.rel = "noopener noreferrer";
+
         }
 
-        const img = document.createElement("img");
+        const img =
+          document.createElement("img");
 
         img.src = thumbnail;
         img.alt = item.title || "";
+        img.loading = "lazy";
 
         media.appendChild(img);
         entry.appendChild(media);
+
       }
 
-      const title = document.createElement("p");
+      /* 영상 제목 */
+
+      const title =
+        document.createElement("p");
 
       if (link && !youtubeId) {
 
-        const anchor = document.createElement("a");
+        const anchor =
+          document.createElement("a");
 
         anchor.href = link;
         anchor.target = "_blank";
         anchor.rel = "noopener noreferrer";
-        anchor.textContent = item.title || "Untitled";
+
+        anchor.textContent =
+          item.title || "Untitled";
 
         title.appendChild(anchor);
 
       } else {
 
-        title.textContent = item.title || "Untitled";
+        title.textContent =
+          item.title || "Untitled";
+
       }
 
       entry.appendChild(title);
+
+      /* 유튜브에서 직접 보기 */
+
+      if (youtubeId) {
+
+        const youtubeLink =
+          document.createElement("a");
+
+        youtubeLink.className =
+          "youtube-link";
+
+        youtubeLink.href =
+          "https://www.youtube.com/watch?v=" +
+          youtubeId;
+
+        youtubeLink.target = "_blank";
+
+        youtubeLink.rel =
+          "noopener noreferrer";
+
+        youtubeLink.textContent =
+          "Watch on YouTube ↗";
+
+        entry.appendChild(youtubeLink);
+
+      }
 
       if (category === "music") {
 
@@ -905,21 +1028,27 @@ async function loadPortfolio() {
 
         video.appendChild(entry);
         videoCount++;
+
       }
+
     });
 
     if (!musicCount) {
 
       music.innerHTML =
         '<p class="empty-content">' +
-        'Music content will be added here.</p>';
+        'Music content will be added here.' +
+        '</p>';
+
     }
 
     if (!videoCount) {
 
       video.innerHTML =
         '<p class="empty-content">' +
-        'Video content will be added here.</p>';
+        'Video content will be added here.' +
+        '</p>';
+
     }
 
   } catch (error) {
@@ -928,20 +1057,23 @@ async function loadPortfolio() {
 
     showError(
       music,
-      "음악 목록 로딩 실패 (" + error.message + ")",
+      "음악 로딩 실패: " + error.message,
       loadPortfolio
     );
 
     showError(
       video,
-      "영상 목록 로딩 실패 (" + error.message + ")",
+      "영상 로딩 실패: " + error.message,
       loadPortfolio
     );
+
   }
+
 }
 
 
-// 일러스트 불러오기
+/* 일러스트 */
+
 async function loadIllustrations() {
 
   const track =
@@ -952,14 +1084,23 @@ async function loadIllustrations() {
 
   try {
 
-    const data = await fetchData(
-      "illustration_items",
-      "select=*&order=sort_order.asc,created_at.asc"
-    );
+    const data = await requestData(function(client) {
+
+      return client
+        .from("illustration_items")
+        .select("*")
+        .order("sort_order", {
+          ascending: true
+        })
+        .order("created_at", {
+          ascending: true
+        });
+
+    });
 
     track.textContent = "";
 
-    if (!data.length) {
+    if (!data || !data.length) {
 
       empty.style.display = "block";
 
@@ -967,28 +1108,35 @@ async function loadIllustrations() {
         "Illustrations will be added here.";
 
       return;
+
     }
 
     empty.style.display = "none";
 
     data.forEach(function(item) {
 
-      const url = safeUrl(item.image_url);
+      const url =
+        safeUrl(item.image_url);
 
       if (!url) return;
 
-      const card = document.createElement("div");
+      const card =
+        document.createElement("div");
 
-      card.className = "illustration-card";
+      card.className =
+        "illustration-card";
 
-      const img = document.createElement("img");
+      const img =
+        document.createElement("img");
 
       img.src = url;
       img.alt = item.alt_text || "";
       img.loading = "lazy";
 
       card.appendChild(img);
+
       track.appendChild(card);
+
     });
 
   } catch (error) {
@@ -999,14 +1147,17 @@ async function loadIllustrations() {
 
     showError(
       empty,
-      "일러스트 로딩 실패 (" + error.message + ")",
+      "일러스트 로딩 실패: " + error.message,
       loadIllustrations
     );
+
   }
+
 }
 
 
-// 일러스트 가로 스크롤
+/* 일러스트 가로 스크롤 */
+
 const track =
   document.getElementById("illustrationTrack");
 
@@ -1021,19 +1172,25 @@ track.addEventListener("mousedown", function(e) {
   track.classList.add("dragging");
 
   startX = e.pageX;
+
   scrollLeft = track.scrollLeft;
+
 });
 
 window.addEventListener("mouseup", function() {
 
   down = false;
+
   track.classList.remove("dragging");
+
 });
 
 track.addEventListener("mouseleave", function() {
 
   down = false;
+
   track.classList.remove("dragging");
+
 });
 
 track.addEventListener("mousemove", function(e) {
@@ -1044,49 +1201,66 @@ track.addEventListener("mousemove", function(e) {
 
   track.scrollLeft =
     scrollLeft - (e.pageX - startX);
+
 });
 
 track.addEventListener("wheel", function(e) {
 
+  const max =
+    track.scrollWidth - track.clientWidth;
+
   if (
+
     Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
-    track.scrollWidth > track.clientWidth
+
+    max > 0
+
   ) {
 
-    const next = track.scrollLeft + e.deltaY;
-    const max = track.scrollWidth - track.clientWidth;
-
     if (
+
       (e.deltaY > 0 && track.scrollLeft < max) ||
+
       (e.deltaY < 0 && track.scrollLeft > 0)
+
     ) {
 
       e.preventDefault();
 
-      track.scrollLeft = next;
+      track.scrollLeft += e.deltaY;
+
     }
+
   }
 
 }, { passive: false });
 
 
-// 최초 데이터 불러오기
+/* 최초 실행 */
+
 function loadAll() {
 
   loadSite();
+
   loadPortfolio();
+
   loadIllustrations();
+
 }
 
 loadAll();
 
 
-// 모바일 브라우저에서 이전 화면 복원 시 갱신
+/* 모바일 이전 화면 복원 시 새로고침 */
+
 window.addEventListener("pageshow", function(event) {
 
   if (event.persisted) {
+
     loadAll();
+
   }
+
 });
 
 </script>
