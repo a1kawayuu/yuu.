@@ -20,25 +20,28 @@ nav a:hover,.social-link:hover{opacity:.5}
 section{padding:95px 12%}
 .section-title{font-size:27px;font-weight:500;letter-spacing:-1px;margin-bottom:28px}
 .about-text{max-width:680px;color:#666;font-size:15px;white-space:pre-line}
-.social-list{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:30px}
+.social-list{display:flex;flex-wrap:wrap;align-items:center;gap:30px}
 .social-link{display:flex;align-items:center;gap:9px;width:fit-content;font-size:14px;font-weight:500;transition:opacity .2s}
 .social-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#000}
 .social-icon svg{width:21px;height:21px;fill:currentColor}
-.social-icon img{width:25px;height:auto;display:block}
 .illustrations-section{padding-top:25px;padding-bottom:70px}
-.illustration-track{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;scroll-behavior:smooth;user-select:none;padding-bottom:8px}
+.illustration-track{display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;cursor:grab;scrollbar-width:none;user-select:none;padding-bottom:8px}
 .illustration-track::-webkit-scrollbar{display:none}
-.illustration-track.dragging{cursor:grabbing;scroll-behavior:auto}
+.illustration-track.dragging{cursor:grabbing}
 .illustration-card{flex:0 0 auto;width:min(62vw,420px);height:250px;overflow:hidden;background:#f3f3f3}
 .illustration-card img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.illustration-empty{color:#aaa;font-size:13px;margin-top:-10px}
 .portfolio-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}
 .portfolio-column h3{font-size:18px;font-weight:600;letter-spacing:1px;padding-bottom:15px;margin-bottom:20px;border-bottom:1px solid #222}
 .portfolio-items{display:flex;flex-direction:column;gap:25px}
-.portfolio-item{display:block;color:#777;font-size:14px;transition:opacity .2s}
-.portfolio-item:hover{opacity:.6}
-.portfolio-item img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:9px;background:#f2f2f2}
-.portfolio-item p{color:#222;font-size:14px}
-.portfolio-item span{color:#999;font-size:12px}
+.portfolio-item{display:block;color:#777;font-size:14px}
+.portfolio-item:hover{opacity:.75}
+.portfolio-item p{color:#222;font-size:14px;margin-top:9px}
+.portfolio-video{position:relative;width:100%;aspect-ratio:16/10;background:#f2f2f2;overflow:hidden}
+.portfolio-video img{width:100%;height:100%;object-fit:cover;display:block}
+.play-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center}
+.play-button svg{width:24px;height:24px;fill:#fff;margin-left:4px}
+.portfolio-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .empty-content{color:#aaa;font-size:13px}
 footer{padding:35px;text-align:center;color:#aaa;font-size:12px;border-top:1px solid #eee}
 @media(max-width:600px){
@@ -53,12 +56,12 @@ section{padding:70px 7%}
 .portfolio-grid{grid-template-columns:1fr 1fr;gap:18px}
 .portfolio-column h3{font-size:15px}
 .portfolio-item p{font-size:12px}
-.portfolio-item span{font-size:10px}
 .social-list{gap:18px}
 .social-link{font-size:12px;gap:6px}
 .social-icon{width:19px;height:19px}
 .social-icon svg{width:19px;height:19px}
-.social-icon img{width:24px}
+.play-button{width:42px;height:42px}
+.play-button svg{width:19px;height:19px}
 }
 </style>
 </head>
@@ -95,13 +98,15 @@ section{padding:70px 7%}
 <span class="social-icon"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></span>Twitter / X
 </a>
 <a class="social-link" id="chzzkLink" href="https://chzzk.naver.com/" target="_blank" rel="noopener noreferrer">
-<span class="social-icon"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Chzzk_Logo.svg" alt="치지직 로고"></span>CHZZK
+<span class="social-icon"><svg viewBox="0 0 24 24"><path d="M13.5 1 5 13h6l-1 10 9-14h-6l.5-8Z"/></svg></span>CHZZK
 </a>
 </div>
 </section>
 
-<section class="illustrations-section" id="illustrationsSection" hidden>
+<section class="illustrations-section" id="illustrationsSection">
+<h2 class="section-title">illustration</h2>
 <div class="illustration-track" id="illustrationTrack"></div>
+<p class="illustration-empty" id="illustrationEmpty">Illustrations will be added here.</p>
 </section>
 
 <section id="portfolio">
@@ -127,91 +132,116 @@ const SUPABASE_KEY="sb_publishable_fNBdTnTcaAh8rSAVSkiOcg_NE-BrloQ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function loadSite(){
-  const {data}=await db.from("site_content").select("*").eq("id",1).maybeSingle();
-  if(!data)return;
-  document.getElementById("aboutText").textContent=data.about_text||"";
-  if(data.hero_image_url){
-    document.getElementById("hero").style.backgroundImage=`url("${data.hero_image_url}")`;
+ const {data,error}=await db.from("site_content").select("*").eq("id",1).maybeSingle();
+ if(error){console.error(error.message);return;}
+ if(!data)return;
+ document.getElementById("aboutText").textContent=data.about_text||"";
+ if(data.hero_image_url)document.getElementById("hero").style.backgroundImage=`url("${data.hero_image_url}")`;
+ [["youtubeLink",data.youtube_url],["instagramLink",data.instagram_url],["twitterLink",data.twitter_url],["chzzkLink",data.chzzk_url]].forEach(([id,url])=>{if(url)document.getElementById(id).href=url;});
+}
+
+function getYouTubeId(url){
+ if(!url)return null;
+ try{
+  const u=new URL(url);
+  if(u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be"))return u.pathname.split("/").filter(Boolean)[0]||null;
+  if(u.searchParams.get("v"))return u.searchParams.get("v");
+  const parts=u.pathname.split("/").filter(Boolean);
+  const index=parts.findIndex(x=>["embed","shorts","live"].includes(x));
+  if(index>=0)return parts[index+1]||null;
+ }catch(e){}
+ return null;
+}
+
+function createVideo(item){
+ const id=getYouTubeId(item.url);
+ const wrapper=document.createElement("div");
+ wrapper.className="portfolio-video";
+
+ if(!id){
+  if(item.thumbnail_url){
+   const img=document.createElement("img");img.src=item.thumbnail_url;img.alt=item.title||"";wrapper.appendChild(img);
+  }else{
+   wrapper.textContent="YouTube URL을 확인해 줘.";
   }
-  const links=[
-    ["youtubeLink",data.youtube_url],
-    ["instagramLink",data.instagram_url],
-    ["twitterLink",data.twitter_url],
-    ["chzzkLink",data.chzzk_url]
-  ];
-  links.forEach(([id,url])=>{
-    if(url)document.getElementById(id).href=url;
-  });
+  return wrapper;
+ }
+
+ const img=document.createElement("img");
+ img.src=item.thumbnail_url||"https://img.youtube.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg";
+ img.alt=item.title||"";
+ img.loading="lazy";
+
+ const play=document.createElement("button");
+ play.type="button";
+ play.className="play-button";
+ play.setAttribute("aria-label","영상 재생");
+ play.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+
+ play.addEventListener("click",()=>{
+  const iframe=document.createElement("iframe");
+  iframe.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";
+  iframe.title=item.title||"YouTube video";
+  iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  iframe.allowFullscreen=true;
+  wrapper.innerHTML="";
+  wrapper.appendChild(iframe);
+ });
+ wrapper.append(img,play);
+ return wrapper;
 }
 
 async function loadPortfolio(){
-  const {data,error}=await db.from("portfolio_items").select("*").order("created_at",{ascending:false});
-  if(error)return;
-  const music=document.getElementById("musicItems");
-  const video=document.getElementById("videoItems");
-  music.innerHTML="";
-  video.innerHTML="";
-  let musicCount=0,videoCount=0;
-  (data||[]).forEach(item=>{
-    const a=document.createElement(item.url?"a":"div");
-    a.className="portfolio-item";
-    if(item.url){a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";}
-    if(item.thumbnail_url){
-      const img=document.createElement("img");
-      img.src=item.thumbnail_url;img.alt=item.title||"";
-      a.appendChild(img);
-    }
-    const p=document.createElement("p");p.textContent=item.title||"";
-    a.appendChild(p);
-    if(item.category==="music"){music.appendChild(a);musicCount++;}
-    else{video.appendChild(a);videoCount++;}
-  });
-  if(!musicCount)music.innerHTML='<p class="empty-content">Music content will be added here.</p>';
-  if(!videoCount)video.innerHTML='<p class="empty-content">Video content will be added here.</p>';
+ const {data,error}=await db.from("portfolio_items").select("*").order("created_at",{ascending:false});
+ if(error){console.error(error.message);return;}
+ const music=document.getElementById("musicItems");
+ const video=document.getElementById("videoItems");
+ music.innerHTML="";video.innerHTML="";
+ let mc=0,vc=0;
+ (data||[]).forEach(item=>{
+  const entry=document.createElement("div");
+  entry.className="portfolio-item";
+  if(getYouTubeId(item.url)){
+   entry.appendChild(createVideo(item));
+  }else if(item.thumbnail_url){
+   const a=document.createElement(item.url?"a":"div");
+   if(item.url){a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";}
+   const img=document.createElement("img");
+   img.src=item.thumbnail_url;img.alt=item.title||"";img.loading="lazy";
+   a.appendChild(img);entry.appendChild(a);
+  }
+  const p=document.createElement("p");
+  p.textContent=item.title||"";
+  entry.appendChild(p);
+  if(item.category==="music"){music.appendChild(entry);mc++;}
+  else{video.appendChild(entry);vc++;}
+ });
+ if(!mc)music.innerHTML='<p class="empty-content">Music content will be added here.</p>';
+ if(!vc)video.innerHTML='<p class="empty-content">Video content will be added here.</p>';
 }
 
 async function loadIllustrations(){
-  const section=document.getElementById("illustrationsSection");
-  const track=document.getElementById("illustrationTrack");
-  const {data,error}=await db.from("illustration_items").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true});
-  if(error||!data||data.length===0){section.hidden=true;return;}
-  track.innerHTML="";
-  data.forEach(item=>{
-    const card=document.createElement("div");
-    card.className="illustration-card";
-    const img=document.createElement("img");
-    img.src=item.image_url;
-    img.alt=item.alt_text||"";
-    img.loading="lazy";
-    card.appendChild(img);
-    track.appendChild(card);
-  });
-  section.hidden=false;
+ const track=document.getElementById("illustrationTrack");
+ const empty=document.getElementById("illustrationEmpty");
+ const {data,error}=await db.from("illustration_items").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true});
+ track.innerHTML="";
+ if(error){console.error("일러스트:",error.message);empty.textContent="일러스트를 불러오지 못했어.";return;}
+ if(!data||data.length===0){empty.style.display="block";return;}
+ empty.style.display="none";
+ data.forEach(item=>{
+  const card=document.createElement("div");card.className="illustration-card";
+  const img=document.createElement("img");img.src=item.image_url;img.alt=item.alt_text||"";img.loading="lazy";
+  card.appendChild(img);track.appendChild(card);
+ });
 }
 
 const track=document.getElementById("illustrationTrack");
-let isDown=false,startX=0,scrollStart=0;
-track.addEventListener("mousedown",e=>{
-  isDown=true;track.classList.add("dragging");
-  startX=e.pageX;scrollStart=track.scrollLeft;
-});
-window.addEventListener("mouseup",()=>{
-  isDown=false;track.classList.remove("dragging");
-});
-track.addEventListener("mouseleave",()=>{
-  isDown=false;track.classList.remove("dragging");
-});
-track.addEventListener("mousemove",e=>{
-  if(!isDown)return;
-  e.preventDefault();
-  track.scrollLeft=scrollStart-(e.pageX-startX);
-});
-track.addEventListener("wheel",e=>{
-  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){
-    e.preventDefault();
-    track.scrollLeft+=e.deltaY;
-  }
-},{passive:false});
+let down=false,startX=0,scrollLeft=0;
+track.addEventListener("mousedown",e=>{down=true;track.classList.add("dragging");startX=e.pageX;scrollLeft=track.scrollLeft;});
+window.addEventListener("mouseup",()=>{down=false;track.classList.remove("dragging");});
+track.addEventListener("mouseleave",()=>{down=false;track.classList.remove("dragging");});
+track.addEventListener("mousemove",e=>{if(!down)return;e.preventDefault();track.scrollLeft=scrollLeft-(e.pageX-startX);});
+track.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();track.scrollLeft+=e.deltaY;}},{passive:false});
 
 loadSite();
 loadPortfolio();
@@ -219,4 +249,3 @@ loadIllustrations();
 </script>
 </body>
 </html>
-
