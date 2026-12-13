@@ -26,7 +26,10 @@ button:hover{opacity:.75}
 .secondary{background:#eee;color:#111}
 .full{width:100%;margin-top:18px}
 .item{border-top:1px solid #eee;padding:16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.item button{padding:9px 13px}
+.item button{padding:9px 13px;flex-shrink:0}
+.item-info{display:flex;align-items:center;gap:12px;min-width:0}
+.item-info img{width:65px;height:48px;object-fit:cover;background:#eee}
+.item-info span{overflow-wrap:anywhere;font-size:13px}
 #dashboard,#login{display:none}
 #message{font-size:13px;margin-top:15px;white-space:pre-wrap}
 small{color:#888}
@@ -59,22 +62,16 @@ small{color:#888}
   <section id="dashboard">
     <div class="panel">
       <h2>ABOUT & SNS</h2>
-
       <label>ABOUT ME</label>
       <textarea id="about" placeholder="나를 소개하는 글"></textarea>
-
       <label>YOUTUBE URL</label>
       <input id="youtube" type="url" placeholder="https://youtube.com/...">
-
       <label>INSTAGRAM URL</label>
       <input id="instagram" type="url" placeholder="https://instagram.com/...">
-
       <label>TWITTER / X URL</label>
       <input id="twitter" type="url" placeholder="https://x.com/...">
-
       <label>CHZZK URL</label>
       <input id="chzzk" type="url" placeholder="https://chzzk.naver.com/...">
-
       <button class="full" id="saveSettings">SAVE SETTINGS</button>
     </div>
 
@@ -87,23 +84,28 @@ small{color:#888}
     </div>
 
     <div class="panel">
-      <h2>ADD PORTFOLIO</h2>
+      <h2>ILLUSTRATIONS</h2>
+      <p><small>홈페이지 포트폴리오 위에 가로로 표시되는 이미지야.</small></p>
+      <label>일러스트 이미지 업로드</label>
+      <input id="illustrationFile" type="file" accept="image/*" multiple>
+      <button class="full" id="uploadIllustrations">UPLOAD ILLUSTRATIONS</button>
+      <small id="illustrationStatus"></small>
+      <div id="illustrationList">불러오는 중...</div>
+    </div>
 
+    <div class="panel">
+      <h2>ADD PORTFOLIO</h2>
       <label>CATEGORY</label>
       <select id="category">
         <option value="music">MUSIC</option>
         <option value="video">VIDEO</option>
       </select>
-
       <label>TITLE</label>
       <input id="title" placeholder="콘텐츠 제목">
-
       <label>CONTENT URL</label>
       <input id="contentUrl" type="url" placeholder="영상 또는 음악 주소">
-
       <label>THUMBNAIL IMAGE</label>
       <input id="thumbnail" type="file" accept="image/*">
-
       <button class="full" id="addItem">ADD CONTENT</button>
     </div>
 
@@ -122,217 +124,288 @@ small{color:#888}
 const SUPABASE_URL = "https://jovgbzvsnurmchepmfoy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fNBdTnTcaAh8rSAVSkiOcg_NE-BrloQ";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
-function message(text, error=false) {
-  $("message").textContent = text;
-  $("message").style.color = error ? "red" : "green";
+function message(text,error=false){
+  $("message").textContent=text;
+  $("message").style.color=error?"red":"green";
 }
 
-function showLogin() {
-  $("login").style.display = "block";
-  $("dashboard").style.display = "none";
+function showLogin(){
+  $("login").style.display="block";
+  $("dashboard").style.display="none";
 }
 
-function showDashboard() {
-  $("login").style.display = "none";
-  $("dashboard").style.display = "block";
+function showDashboard(){
+  $("login").style.display="none";
+  $("dashboard").style.display="block";
   loadSettings();
   loadPortfolio();
+  loadIllustrations();
 }
 
-async function checkLogin() {
-  const {data:{session}} = await db.auth.getSession();
-  if(session) showDashboard();
+async function checkLogin(){
+  const {data:{session}}=await db.auth.getSession();
+  if(session)showDashboard();
   else showLogin();
 }
 
-$("loginForm").addEventListener("submit", async e => {
+$("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  $("loginMessage").textContent="로그인 중...";
 
-  $("loginMessage").textContent = "로그인 중...";
-
-  const {error} = await db.auth.signInWithPassword({
-    email: $("email").value,
-    password: $("password").value
+  const {error}=await db.auth.signInWithPassword({
+    email:$("email").value,
+    password:$("password").value
   });
 
-  if(error) {
-    $("loginMessage").textContent = "로그인 실패: " + error.message;
+  if(error){
+    $("loginMessage").textContent="로그인 실패: "+error.message;
     return;
   }
 
-  $("loginMessage").textContent = "";
+  $("loginMessage").textContent="";
   showDashboard();
 });
 
-async function loadSettings() {
-  const {data,error} = await db
-    .from("site_content")
-    .select("*")
-    .eq("id",1)
-    .single();
+async function loadSettings(){
+  const {data,error}=await db.from("site_content")
+    .select("*").eq("id",1).single();
 
-  if(error) {
-    message("설정 불러오기 실패: " + error.message,true);
+  if(error){
+    message("설정 불러오기 실패: "+error.message,true);
     return;
   }
 
-  $("about").value = data.about_text || "";
-  $("youtube").value = data.youtube_url || "";
-  $("instagram").value = data.instagram_url || "";
-  $("twitter").value = data.twitter_url || "";
-  $("chzzk").value = data.chzzk_url || "";
+  $("about").value=data.about_text||"";
+  $("youtube").value=data.youtube_url||"";
+  $("instagram").value=data.instagram_url||"";
+  $("twitter").value=data.twitter_url||"";
+  $("chzzk").value=data.chzzk_url||"";
 }
 
-$("saveSettings").addEventListener("click", async () => {
-  const {error} = await db
-    .from("site_content")
-    .update({
-      about_text:$("about").value,
-      youtube_url:$("youtube").value,
-      instagram_url:$("instagram").value,
-      twitter_url:$("twitter").value,
-      chzzk_url:$("chzzk").value,
-      updated_at:new Date().toISOString()
-    })
-    .eq("id",1);
+$("saveSettings").addEventListener("click",async()=>{
+  const {error}=await db.from("site_content").update({
+    about_text:$("about").value,
+    youtube_url:$("youtube").value,
+    instagram_url:$("instagram").value,
+    twitter_url:$("twitter").value,
+    chzzk_url:$("chzzk").value,
+    updated_at:new Date().toISOString()
+  }).eq("id",1);
 
-  if(error) message("저장 실패: "+error.message,true);
+  if(error)message("저장 실패: "+error.message,true);
   else message("설정이 저장됐어!");
 });
 
-async function uploadImage(file) {
-  if(!file) throw new Error("이미지를 선택해 줘.");
-  if(!file.type.startsWith("image/")) {
-    throw new Error("이미지 파일만 업로드할 수 있어.");
-  }
-  if(file.size > 5 * 1024 * 1024) {
-    throw new Error("이미지는 5MB 이하로 올려줘.");
-  }
+async function uploadImage(file){
+  if(!file)throw new Error("이미지를 선택해 줘.");
+  if(!file.type.startsWith("image/"))throw new Error("이미지 파일만 업로드할 수 있어.");
+  if(file.size>5*1024*1024)throw new Error("이미지는 5MB 이하로 올려줘.");
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path = Date.now()+"-"+safeName;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+safeName;
 
-  const {error} = await db.storage
-    .from("yuu-files")
-    .upload(path,file);
+  const {error}=await db.storage.from("yuu-files").upload(path,file);
+  if(error)throw error;
 
-  if(error) throw error;
-
-  const {data} = db.storage
-    .from("yuu-files")
-    .getPublicUrl(path);
-
-  return data.publicUrl;
+  const {data}=db.storage.from("yuu-files").getPublicUrl(path);
+  return {url:data.publicUrl,path};
 }
 
-$("uploadHero").addEventListener("click", async () => {
-  try {
-    const file = $("heroFile").files[0];
-    const url = await uploadImage(file);
+$("uploadHero").addEventListener("click",async()=>{
+  try{
+    const file=$("heroFile").files[0];
+    const uploaded=await uploadImage(file);
 
-    const {error} = await db
-      .from("site_content")
-      .update({hero_image_url:url})
-      .eq("id",1);
+    const {error}=await db.from("site_content")
+      .update({hero_image_url:uploaded.url}).eq("id",1);
 
-    if(error) throw error;
+    if(error)throw error;
 
-    $("heroStatus").textContent = "배너 이미지 저장 완료!";
-    message("이미지가 업로드됐어!");
-  } catch(error) {
+    $("heroStatus").textContent="배너 이미지 저장 완료!";
+    $("heroFile").value="";
+    message("배너 이미지가 업로드됐어!");
+  }catch(error){
     message("업로드 실패: "+error.message,true);
   }
 });
 
-$("addItem").addEventListener("click", async () => {
-  try {
-    const title = $("title").value.trim();
-    if(!title) throw new Error("제목을 입력해 줘.");
+/* ILLUSTRATIONS */
+$("uploadIllustrations").addEventListener("click",async()=>{
+  const files=Array.from($("illustrationFile").files);
 
-    let thumbnailUrl = "";
-    const file = $("thumbnail").files[0];
+  if(!files.length){
+    message("일러스트 이미지를 선택해 줘.",true);
+    return;
+  }
 
-    if(file) thumbnailUrl = await uploadImage(file);
+  $("illustrationStatus").textContent="업로드 중...";
 
-    const {error} = await db
-      .from("portfolio_items")
-      .insert({
-        category:$("category").value,
-        title:title,
-        url:$("contentUrl").value,
-        thumbnail_url:thumbnailUrl
+  try{
+    const {count,error:countError}=await db.from("illustration_items")
+      .select("*",{count:"exact",head:true});
+
+    if(countError)throw countError;
+
+    let order=count||0;
+
+    for(const file of files){
+      const uploaded=await uploadImage(file);
+
+      const {error}=await db.from("illustration_items").insert({
+        image_url:uploaded.url,
+        sort_order:order++
       });
 
-    if(error) throw error;
+      if(error)throw error;
+    }
 
-    $("title").value = "";
-    $("contentUrl").value = "";
-    $("thumbnail").value = "";
+    $("illustrationFile").value="";
+    $("illustrationStatus").textContent="업로드 완료!";
+    message("일러스트를 업로드했어!");
+    loadIllustrations();
+  }catch(error){
+    $("illustrationStatus").textContent="";
+    message("일러스트 업로드 실패: "+error.message,true);
+  }
+});
+
+async function loadIllustrations(){
+  const list=$("illustrationList");
+  const {data,error}=await db.from("illustration_items")
+    .select("*").order("sort_order",{ascending:true})
+    .order("created_at",{ascending:true});
+
+  if(error){
+    list.textContent="불러오기 실패: "+error.message;
+    return;
+  }
+
+  list.innerHTML="";
+
+  if(!data.length){
+    list.textContent="등록된 일러스트가 없어.";
+    return;
+  }
+
+  data.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="item";
+
+    const info=document.createElement("div");
+    info.className="item-info";
+
+    const img=document.createElement("img");
+    img.src=item.image_url;
+    img.alt="일러스트";
+
+    const name=document.createElement("span");
+    name.textContent="일러스트";
+
+    info.append(img,name);
+
+    const del=document.createElement("button");
+    del.textContent="DELETE";
+    del.addEventListener("click",()=>deleteIllustration(item.id));
+
+    row.append(info,del);
+    list.appendChild(row);
+  });
+}
+
+async function deleteIllustration(id){
+  if(!confirm("이 일러스트를 삭제할까?"))return;
+
+  const {error}=await db.from("illustration_items").delete().eq("id",id);
+
+  if(error)message("삭제 실패: "+error.message,true);
+  else{
+    message("일러스트를 삭제했어!");
+    loadIllustrations();
+  }
+}
+
+/* PORTFOLIO */
+$("addItem").addEventListener("click",async()=>{
+  try{
+    const title=$("title").value.trim();
+    if(!title)throw new Error("제목을 입력해 줘.");
+
+    let thumbnailUrl="";
+    const file=$("thumbnail").files[0];
+
+    if(file){
+      const uploaded=await uploadImage(file);
+      thumbnailUrl=uploaded.url;
+    }
+
+    const {error}=await db.from("portfolio_items").insert({
+      category:$("category").value,
+      title:title,
+      url:$("contentUrl").value,
+      thumbnail_url:thumbnailUrl
+    });
+
+    if(error)throw error;
+
+    $("title").value="";
+    $("contentUrl").value="";
+    $("thumbnail").value="";
 
     message("콘텐츠가 추가됐어!");
     loadPortfolio();
-  } catch(error) {
+  }catch(error){
     message("추가 실패: "+error.message,true);
   }
 });
 
-async function loadPortfolio() {
-  const {data,error} = await db
-    .from("portfolio_items")
-    .select("*")
-    .order("created_at",{ascending:false});
+async function loadPortfolio(){
+  const {data,error}=await db.from("portfolio_items")
+    .select("*").order("created_at",{ascending:false});
 
-  if(error) {
-    $("portfolioList").textContent = error.message;
+  if(error){
+    $("portfolioList").textContent=error.message;
     return;
   }
 
-  $("portfolioList").innerHTML = "";
+  $("portfolioList").innerHTML="";
 
-  if(!data.length) {
-    $("portfolioList").textContent = "아직 등록된 콘텐츠가 없어.";
+  if(!data.length){
+    $("portfolioList").textContent="아직 등록된 콘텐츠가 없어.";
     return;
   }
 
-  data.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "item";
+  data.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="item";
 
-    const info = document.createElement("span");
-    info.textContent = item.category.toUpperCase()+" · "+item.title;
+    const info=document.createElement("span");
+    info.textContent=item.category.toUpperCase()+" · "+item.title;
 
-    const del = document.createElement("button");
-    del.textContent = "DELETE";
-    del.addEventListener("click", () => deleteItem(item.id));
+    const del=document.createElement("button");
+    del.textContent="DELETE";
+    del.addEventListener("click",()=>deleteItem(item.id));
 
     row.append(info,del);
     $("portfolioList").appendChild(row);
   });
 }
 
-async function deleteItem(id) {
-  if(!confirm("정말 삭제할까?")) return;
+async function deleteItem(id){
+  if(!confirm("정말 삭제할까?"))return;
 
-  const {error} = await db
-    .from("portfolio_items")
-    .delete()
-    .eq("id",id);
+  const {error}=await db.from("portfolio_items").delete().eq("id",id);
 
-  if(error) message("삭제 실패: "+error.message,true);
-  else {
+  if(error)message("삭제 실패: "+error.message,true);
+  else{
     message("삭제했어!");
     loadPortfolio();
   }
 }
 
-$("logout").addEventListener("click", async () => {
+$("logout").addEventListener("click",async()=>{
   await db.auth.signOut();
   showLogin();
   message("로그아웃했어.");
@@ -340,5 +413,8 @@ $("logout").addEventListener("click", async () => {
 
 checkLogin();
 </script>
+</body>
+</html>
+
 </body>
 </html>
