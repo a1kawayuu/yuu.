@@ -87,7 +87,7 @@ header {
 }
 
 
-/* 왼쪽 상단 로고 - 기본 굵기 */
+/* 왼쪽 상단 로고 */
 
 .logo {
   font-size: 29px;
@@ -104,7 +104,7 @@ nav {
 }
 
 
-/* 우측 상단 메뉴 - ExtraBold */
+/* 우측 상단 메뉴 */
 
 nav a {
   position: relative;
@@ -175,7 +175,7 @@ section {
 }
 
 
-/* SNS */
+/* SNS 링크 */
 
 .social-list {
   display: flex;
@@ -185,6 +185,7 @@ section {
 }
 
 .social-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -197,6 +198,28 @@ section {
 .social-link:hover {
   opacity: .6;
 }
+
+
+/* SNS 링크 밑줄 애니메이션 */
+
+.social-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 1px;
+  background: var(--theme);
+  transition: width 0.25s ease;
+}
+
+.social-link:hover::after,
+.social-link:focus-visible::after {
+  width: 100%;
+}
+
+
+/* SNS 아이콘 */
 
 .social-icon {
   width: 22px;
@@ -550,7 +573,8 @@ footer {
     scroll-behavior: auto;
   }
 
-  nav a::after {
+  nav a::after,
+  .social-link::after {
     transition: none;
   }
 
