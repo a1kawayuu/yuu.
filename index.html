@@ -199,6 +199,8 @@ section {
   cursor: grab;
   scrollbar-width: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   padding-bottom: 8px;
   -webkit-overflow-scrolling: touch;
 }
@@ -230,6 +232,44 @@ section {
 .illustration-empty {
   color: var(--theme);
   font-size: 13px;
+}
+
+
+/* 배너 및 일러스트 이미지 보호 */
+
+.hero,
+.illustration-card {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+
+/* 이미지 위 투명 보호 레이어 */
+
+.hero::after,
+.illustration-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+
+/* 이미지 직접 선택 및 드래그 방지 */
+
+.illustration-card img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 
@@ -378,8 +418,6 @@ footer {
     padding: 70px 7%;
   }
 
-  /* 모바일 본문 제목 22px */
-
   .section-title {
     font-size: 22px;
   }
@@ -408,8 +446,6 @@ footer {
     width: 100%;
     min-width: 0;
   }
-
-  /* 모바일 MUSIC / VIDEO 15px */
 
   .portfolio-column h3 {
     font-size: 15px;
@@ -751,6 +787,7 @@ function getDatabase() {
     throw new Error(
       "Supabase 연결 모듈 로딩 실패"
     );
+
   }
 
   db = window.supabase.createClient(
@@ -1407,6 +1444,16 @@ async function loadIllustrations() {
 
       img.loading = "lazy";
 
+
+      /* 이미지 드래그 방지 */
+
+      img.draggable = false;
+
+      img.setAttribute(
+        "draggable",
+        "false"
+      );
+
       card.appendChild(img);
 
       track.appendChild(card);
@@ -1434,6 +1481,67 @@ async function loadIllustrations() {
 }
 
 
+/* 배너 및 일러스트 이미지 저장 방지 */
+
+function isProtectedImage(element) {
+
+  return element instanceof Element &&
+
+    element.closest(
+      ".hero, .illustration-track"
+    ) !== null;
+
+}
+
+
+/* 마우스 우클릭 방지 */
+
+document.addEventListener(
+  "contextmenu",
+  event => {
+
+    if (isProtectedImage(event.target)) {
+
+      event.preventDefault();
+
+    }
+
+  }
+);
+
+
+/* 이미지 드래그 방지 */
+
+document.addEventListener(
+  "dragstart",
+  event => {
+
+    if (isProtectedImage(event.target)) {
+
+      event.preventDefault();
+
+    }
+
+  }
+);
+
+
+/* 이미지 복사 방지 */
+
+document.addEventListener(
+  "copy",
+  event => {
+
+    if (isProtectedImage(event.target)) {
+
+      event.preventDefault();
+
+    }
+
+  }
+);
+
+
 /* 일러스트 가로 스크롤 */
 
 const track =
@@ -1447,6 +1555,8 @@ let scrollLeft = 0;
 
 
 track.addEventListener("mousedown", e => {
+
+  if (e.button !== 0) return;
 
   down = true;
 
